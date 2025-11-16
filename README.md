@@ -1,137 +1,136 @@
 # AmbedkarGPT-Intern-Task
 
-A small, local command-line Python RAG (Retrieval-Augmented Generation) prototype that enables Q&A over a text excerpt from Dr. B.R. Ambedkar's speech. This project uses LangChain for orchestration, ChromaDB as a local vector store, HuggingFace embeddings, and Ollama for local LLM inference.
+A local Python RAG (Retrieval-Augmented Generation) system that enables Q&A over Dr. B.R. Ambedkar's speech about the shastras and caste system. Built with LangChain, ChromaDB, HuggingFace embeddings, and Ollama for completely local AI processing.
 
-## Prerequisites
+## Features
 
-- **Python 3.8+**
-- **Ollama** installed and running locally
+- 🤖 **Local AI Processing** - No API keys or internet required
+- 🌐 **Dual Interface** - Command-line and web-based interfaces
+- 📚 **RAG Pipeline** - Retrieval-augmented generation for accurate answers
+- 💾 **Persistent Storage** - ChromaDB saves embeddings for fast startup
+- 🔍 **Source Tracking** - Shows which text chunks were used for each answer
+- 🎯 **Context-Only Answers** - Responses based strictly on provided text
 
-## Setup Instructions
+## Quick Start
 
-### 1. Install Ollama
+### Prerequisites
+- Python 3.8+
+- Ollama installed locally
 
-Install Ollama on your system:
+### Installation
 
-```bash
-curl -fsSL https://ollama.ai/install.sh | sh
-```
+1. **Install and setup Ollama:**
+   ```bash
+   curl -fsSL https://ollama.ai/install.sh | sh
+   ollama pull mistral
+   ollama serve  # Keep this running
+   ```
 
-Pull the Mistral model:
+2. **Setup the project:**
+   ```bash
+   # Clone or download this project
+   cd AmbedkarGPT-Intern-Task
+   
+   # Create virtual environment
+   python -m venv .venv
+   
+   # Activate virtual environment
+   .venv\Scripts\activate  # Windows
+   # source .venv/bin/activate  # macOS/Linux
+   
+   # Install dependencies
+   pip install -r requirements.txt
+   ```
 
-```bash
-ollama pull mistral
-```
-
-### 2. Create Virtual Environment
-
-```bash
-# Create virtual environment
-python -m venv ambedkar-gpt-env
-
-# Activate virtual environment
-# On Windows:
-ambedkar-gpt-env\Scripts\activate
-# On macOS/Linux:
-source ambedkar-gpt-env/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
+3. **Build the knowledge base (one-time setup):**
+   ```bash
+   python main.py --rebuild
+   ```
 
 ## Usage
 
-### First Time Setup - Build the Vector Index
-
-Before using the Q&A system, you need to build the vector index from the speech text:
-
-```bash
-python main.py --rebuild
-```
-
-Expected output:
-```
-[INFO] Loading speech.txt...
-[INFO] Splitting into 4 chunks...
-[INFO] Creating embeddings and persisting Chroma DB...
-[INFO] ChromaDB created and persisted successfully!
-[INFO] Done. Run `python main.py` to start Q&A.
-```
-
-### Start Q&A Session
-
+### Command-Line Interface
 ```bash
 python main.py
 ```
 
-Example interaction:
+### Web Interface 
+```bash
+streamlit run streamlit_app.py
 ```
-AmbedkarGPT Ready! Ask questions about the speech. Type 'quit' to exit.
+Opens at http://localhost:8501 with an interactive web UI.
 
+### Example Usage
+```
 AmbedkarGPT> Why is the belief in shastras a problem?
 
-[Thinking...]
-According to the text, the belief in the sanctity of the shastras is problematic because it perpetuates the caste system. The author argues that as long as people believe in the shastras as sacred and infallible, they will never be able to get rid of caste...
+According to the text, the belief in the sanctity of the shastras 
+is problematic because it perpetuates the caste system...
 
 Source chunks:
-- chunk_1: The real remedy is to destroy the belief in the sanctity of the shastras. How do you expect to succeed if you allow the shastras to continue to be held as sacred and infallible...
+- chunk_1: The real remedy is to destroy the belief in the sanctity...
 ```
-
-### Commands
-
-- **Start Q&A**: `python main.py`
-- **Rebuild index**: `python main.py --rebuild`
-- **Quit Q&A**: Type `quit`, `exit`, or `q` in the interactive session, or press `Ctrl+C`
 
 ## Project Structure
 
 ```
 AmbedkarGPT-Intern-Task/
-├── main.py              # Main application with RAG pipeline
-├── requirements.txt     # Python dependencies
-├── speech.txt          # Source text for Q&A
-├── README.md           # This file
-└── chroma_db/          # ChromaDB vector store (created after --rebuild)
+├── main.py                      # CLI application
+├── streamlit_app.py            # Web interface
+├── speech.txt                  # Source document
+├── requirements.txt            # Dependencies
+├── README.md                   # This file
+├── TECHNICAL_DOCUMENTATION.md  # Detailed technical docs
+└── chroma_db/                 # Vector database (auto-generated)
 ```
 
-## Features
+## Technology Stack
 
-- **Local-only**: No API keys or external accounts required
-- **Persistent storage**: ChromaDB is saved to disk and reused between sessions
-- **Context-aware answers**: Responses are based only on the provided speech text
-- **Source tracking**: Shows which text chunks were used to generate each answer
-- **Interactive REPL**: Easy-to-use command-line interface
+- **LangChain** - RAG framework and orchestration
+- **ChromaDB** - Vector database for semantic search
+- **Sentence Transformers** - Text embeddings (all-MiniLM-L6-v2)
+- **Ollama + Mistral** - Local language model (7B parameters)
+- **Streamlit** - Web interface
 
-## Technical Details
+## Commands
 
-- **Text splitting**: Uses CharacterTextSplitter with 500 character chunks and 50 character overlap
-- **Embeddings**: HuggingFace `sentence-transformers/all-MiniLM-L6-v2` model
-- **Vector store**: ChromaDB with local persistence to `./chroma_db`
-- **LLM**: Ollama running Mistral model locally
-- **Retrieval**: Top-k similarity search (k=3) for context retrieval
+| Command | Purpose |
+|---------|---------|
+| `python main.py` | Start CLI interface |
+| `python main.py --rebuild` | Rebuild vector index |
+| `streamlit run streamlit_app.py` | Start web interface |
 
 ## Troubleshooting
 
-### Reset ChromaDB
-If you need to reset the vector database:
+**Ollama connection error?**
 ```bash
+ollama serve  # Make sure Ollama is running
+ollama list   # Check if mistral model is available
+```
+
+**ChromaDB not found?**
+```bash
+python main.py --rebuild  # Rebuild the vector index
+```
+
+**Need to reset everything?**
+```bash
+# Delete the vector database and rebuild
+rm -rf chroma_db/
 python main.py --rebuild
 ```
 
-### Ollama Issues
-- Ensure Ollama is running: `ollama serve`
-- Verify Mistral model is available: `ollama list`
-- Re-pull the model if needed: `ollama pull mistral`
+## Sample Questions
 
-### Python Environment Issues
-- Ensure you're using the correct virtual environment
-- Reinstall requirements if needed: `pip install -r requirements.txt --force-reinstall`
+- "Why is the belief in shastras a problem?"
+- "What is the real remedy according to the text?"
+- "How does the author compare social reform to gardening?"
+- "What is the real enemy mentioned in the speech?"
 
-## Notes
+## Documentation
 
-- This is a demo project designed for local development and testing
-- The system only answers based on the provided speech text, not general knowledge
-- All processing happens locally - no data is sent to external services
+For detailed technical documentation, architecture explanations, and implementation details, see [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md).
+
+## License
+
+Open source - feel free to use and modify!
